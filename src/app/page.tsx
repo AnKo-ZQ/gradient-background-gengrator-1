@@ -6,8 +6,9 @@ import { Input } from '@/components/ui/input';
 import { useGradientGenerator } from '@/hooks/useGradientGenerator';
 import { colorPresets } from '@/lib/constants';
 import { colorToParam } from '@/lib/utils';
-import { Download, RefreshCw, Plus, Trash2, Palette, Sparkles, Layers, Code, Zap } from 'lucide-react';
+import { Download, RefreshCw, Plus, Trash2, Palette, Sparkles, Layers, Code, Zap, MousePointer2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ColorWheel } from '@/components/ColorWheel';
 
 export default function GradientGenerator() {
   const {
@@ -20,17 +21,20 @@ export default function GradientGenerator() {
     svgContent,
     isGenerating,
     generateGradient,
+    generateGradientImmediate,
     downloadGradient
   } = useGradientGenerator();
 
   const [newColor, setNewColor] = useState('');
   const [apiLinkCopied, setApiLinkCopied] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [showColorWheel, setShowColorWheel] = useState(true);
 
   useEffect(() => {
     setMounted(true);
-    generateGradient();
-  }, [generateGradient]);
+    // 首次加载时立即生成
+    generateGradientImmediate();
+  }, []);
 
   const handleColorChange = (index: number, color: string) => {
     const newColors = [...colors];
@@ -209,7 +213,32 @@ export default function GradientGenerator() {
               </div>
             </div>
 
-            {/* Colors */}
+            {/* Color Wheel Section */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-border">
+                <div className="flex items-center gap-2">
+                  <MousePointer2 className="w-5 h-5 text-primary" />
+                  <h2 className="font-display font-semibold text-lg">Color Wheel</h2>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowColorWheel(!showColorWheel)}
+                  className="text-xs"
+                >
+                  {showColorWheel ? 'Hide' : 'Show'}
+                </Button>
+              </div>
+              
+              {showColorWheel && (
+                <ColorWheel
+                  colors={colors}
+                  onColorsChange={setColors}
+                />
+              )}
+            </div>
+
+            {/* Colors List */}
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-border">
                 <div className="flex items-center gap-2">
@@ -221,7 +250,7 @@ export default function GradientGenerator() {
                 </span>
               </div>
               
-              <div className="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+              <div className="space-y-3 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
                 {colors.map((color, index) => (
                   <div key={index} className="flex items-center gap-3 group">
                     <div className="relative flex-shrink-0">
@@ -229,7 +258,7 @@ export default function GradientGenerator() {
                         type="color"
                         value={color}
                         onChange={(e) => handleColorChange(index, e.target.value)}
-                        className="w-12 h-12 p-1 rounded-xl cursor-pointer border-2 hover:border-primary transition-colors"
+                        className="w-10 h-10 p-1 rounded-lg cursor-pointer border-2 hover:border-primary transition-colors"
                       />
                     </div>
                     <Input
@@ -243,7 +272,7 @@ export default function GradientGenerator() {
                       size="icon"
                       onClick={() => removeColor(index)}
                       disabled={colors.length <= 1}
-                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                      className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-8 w-8"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -258,7 +287,7 @@ export default function GradientGenerator() {
                         type="color"
                         value={newColor || '#000000'}
                         onChange={(e) => setNewColor(e.target.value)}
-                         className="w-12 h-12 p-1 rounded-xl cursor-pointer border-2 border-dashed border-muted-foreground/30 hover:border-primary transition-colors"
+                         className="w-10 h-10 p-1 rounded-lg cursor-pointer border-2 border-dashed border-muted-foreground/30 hover:border-primary transition-colors"
                       />
                    </div>
                    <Input
@@ -271,7 +300,8 @@ export default function GradientGenerator() {
                    <Button 
                     onClick={addColor}
                     disabled={!newColor}
-                    className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                    size="icon"
+                    className="h-8 w-8"
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
