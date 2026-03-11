@@ -1,30 +1,44 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { generateRandomSVG } from '@/lib/services/gradientGenerator';
-import { colorToParam } from '@/lib/utils';
 
 export function useGradientGenerator() {
   const [colors, setColors] = useState<string[]>(['#5135FF', '#FF5828', '#F69CFF', '#FFA50F']);
   const [width, setWidth] = useState(600);
   const [height, setHeight] = useState(400);
   const [svgContent, setSvgContent] = useState<string>('');
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [isGenerating] = useState(false);
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
 
-  const generateGradient = useCallback(async () => {
-    setIsGenerating(true);
+  const generateLocalGradient = useCallback(() => {
     try {
-      const params = new URLSearchParams();
-      colors.forEach(color => params.append('colors', colorToParam(color)));
-      params.append('width', width.toString());
-      params.append('height', height.toString());
-      const response = await fetch(`/api?${params.toString()}`);
-      const svg = await response.text();
+      const svg = generateRandomSVG({ colors, width, height });
       setSvgContent(svg);
     } catch (error) {
-      console.error('Error generating gradient:', error);
-    } finally {
-      setIsGenerating(false);
+      console.error('Error generating local gradient:', error);
     }
   }, [colors, width, height]);
+
+  const generateGradient = useCallback(() => {
+    generateLocalGradient();
+  }, [generateLocalGradient]);
+
+  useEffect(() => {
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+    debounceRef.current = setTimeout(() => {
+      generateLocalGradient();
+    }, 30);
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+      }
+    };
+  }, [colors, width, height, generateLocalGradient]);
+
+  useEffect(() => {
+    generateLocalGradient();
+  }, [generateLocalGradient]);
 
   const downloadGradient = useCallback(() => {
     if (!svgContent) return;

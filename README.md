@@ -5,11 +5,26 @@ A powerful Next.js application for creating stunning SVG gradient backgrounds wi
 ## Features
 
 - **Real-time Preview**: See your gradient backgrounds update instantly as you modify colors
+- **Interactive Color Wheel**: Intuitive color wheel for selecting two colors simultaneously
+- **Free Selection Mode**: Freely choose any two colors from the color wheel
+- **Recommended Color Mode**: Smart color recommendation based on color theory harmonies
+- **Color Theory Harmonization**: Supports complementary, analogous, split complementary, triadic, tetradic, and monochromatic color schemes
 - **Custom Color Palettes**: Add up to 8 colors to create unique gradients
 - **Preset Templates**: Choose from professionally designed color combinations
 - **API Integration**: Generate gradients programmatically via REST API
 - **SVG Export**: Download your creations as high-quality SVG files
 - **Responsive Design**: Works seamlessly on desktop and mobile devices
+
+## Color Recommendation Algorithm
+
+The application uses color theory principles to recommend harmonious color combinations:
+
+- **Complementary Colors**: Colors opposite each other on the color wheel (180° apart)
+- **Analogous Colors**: Colors adjacent to each other on the color wheel (±30°)
+- **Split Complementary**: Base color plus two colors adjacent to its complement
+- **Triadic Colors**: Three colors equally spaced around the color wheel (120° apart)
+- **Tetradic Colors**: Four colors arranged in two complementary pairs
+- **Monochromatic Colors**: Variations of a single hue with different lightness levels
 
 ## Getting Started
 
